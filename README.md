@@ -6,11 +6,11 @@
 
 ## 安装
 
-从 DSH CLI：
+当前版本尚未发布到 npm。先在 DSH 的 **插件** 页面选择 **添加插件**，指向本仓库目录；安装后新开会话，工具名为 **weoa**，技能名为 **weoa-cli**。
+
+发布到 npm 后也可以用：
 
     dsh plugin --profile desktop add @hust-open-atom-club/dsh-plugin-weoa-cli
-
-或在 DSH 的 **插件** 页面选择 **添加插件**。安装后新开会话，工具名为 **weoa**，技能名为 **weoa-cli**。
 
 ## 注册内容
 

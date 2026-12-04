@@ -66,10 +66,10 @@
 
 行为说明：
 
-- login 会阻塞到扫码成功或超时；weoa-cli 内部登录超时约 120 秒，插件侧 loginTimeoutMs 默认 240 秒。
+- login 会阻塞到扫码成功或超时；weoa-cli 内部登录超时约 120 秒，插件侧 loginTimeoutMs 默认 240 秒。如果 DSH 侧的工具调用超时更短，先在终端执行 weoa-cli auth login。
 - login 默认打开 DSH 所在机器的浏览器；**qr: true** 走 headless 并在工具输出里打印终端二维码。首次运行可能自动安装 Playwright Chromium。
 - login 写 ~/.config/weoa-cli/session.json；插件不读取、不返回该文件。
-- sync 只写本地 cache.db，不修改公众号内容；首次全量同步可能很久，插件侧 syncTimeoutMs 默认 600 秒。
+- sync 只写本地 cache.db，不修改公众号内容；首次全量同步可能很久，插件侧 syncTimeoutMs 默认 600 秒。超过 DSH 工具超时或需要断点重试时，改用终端 weoa-cli publish sync。
 - confirm 只是提醒模型“用户明确要求了”；真正的开关是 allowMutations。
 
 开启方式（Loader 行 weoa-cli 的 config）：

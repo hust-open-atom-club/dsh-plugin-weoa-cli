@@ -1,8 +1,8 @@
 # dsh-plugin-weoa-cli
 
-把微信公众号后台的**只读访问**做成 DeepSeek Harness 插件。插件注册一个 **weoa** 工具和一个 **weoa-cli** 技能：查看登录状态、账号信息、已发表文章列表，以及从本地缓存导出 JSON/CSV/Markdown。
+把微信公众号后台的访问做成 DeepSeek Harness 插件。默认只读：**weoa** 工具负责登录状态、账号信息、已发表文章列表和本地导出；只有显式开启 **allowMutations** 后，才会额外注册 **weoa_admin**，用于扫码登录和 publish sync。
 
-它**不登录、不登出、不同步、不发布**；需要扫码登录或同步缓存时，由用户在终端手动执行 weoa-cli。
+默认不登录、不同步、不发布；开启写入模式后，**weoa** 仍然只读，登录/同步只走 **weoa_admin**。
 
 ## 安装
 
@@ -14,16 +14,14 @@
 
 ## 注册内容
 
-| 项 | 值 |
-|---|---|
-| 插件行 id | weoa-cli |
-| 工具名 | weoa |
-| 技能名 | weoa-cli |
-| 资源目录 | assets/weoa-cli/ |
+| 项 | 默认 | allowMutations: true |
+|---|---|---|
+| 插件行 id | weoa-cli | weoa-cli |
+| 工具 | weoa | weoa + weoa_admin |
+| 技能 | weoa-cli | weoa-cli |
+| 资源目录 | assets/weoa-cli/ | assets/weoa-cli/ |
 
-## 工具参数
-
-**weoa** 只有一个 **op**：
+## 只读工具 weoa
 
 | op | 对应命令 | 说明 |
 |---|---|---|
@@ -51,6 +49,33 @@
     weoa({ op: "list", search: "内核", all: true })
     weoa({ op: "export", format: "json" })
 
+## 写入工具 weoa_admin（可选）
+
+只有 Loader 行配置 **allowMutations: true** 时才会注册；默认不注册，模型看不到这个工具。
+
+| op | 对应命令 | 说明 |
+|---|---|---|
+| login | weoa-cli auth login [--qr] | 扫码登录并保存会话；默认打开浏览器，qr: true 用终端二维码 |
+| sync | weoa-cli publish sync | 同步已发表文章到本地 cache.db；首次全量可能几分钟 |
+
+调用时必须显式传 **confirm: true**：
+
+    weoa_admin({ op: "login", confirm: true })
+    weoa_admin({ op: "login", confirm: true, qr: true })
+    weoa_admin({ op: "sync", confirm: true })
+
+行为说明：
+
+- login 会阻塞到扫码成功或超时；weoa-cli 内部登录超时约 120 秒，插件侧 loginTimeoutMs 默认 240 秒。
+- login 默认打开 DSH 所在机器的浏览器；**qr: true** 走 headless 并在工具输出里打印终端二维码。首次运行可能自动安装 Playwright Chromium。
+- login 写 ~/.config/weoa-cli/session.json；插件不读取、不返回该文件。
+- sync 只写本地 cache.db，不修改公众号内容；首次全量同步可能很久，插件侧 syncTimeoutMs 默认 600 秒。
+- confirm 只是提醒模型“用户明确要求了”；真正的开关是 allowMutations。
+
+开启方式（Loader 行 weoa-cli 的 config）：
+
+    allowMutations: true
+
 ## 前置条件
 
 1. 安装 weoa-cli（v0.1 没有预编译包）：
@@ -61,17 +86,23 @@
 
    把二进制放进 PATH，或在插件配置里设置 command / extraPath。
 
-2. 由用户在终端手动扫码登录：
+2. 完成扫码登录，二选一：
 
-       weoa-cli auth login
-       # SSH/无浏览器环境：
-       weoa-cli auth login --qr
+   - 用户在终端手动执行：
+
+         weoa-cli auth login
+         # SSH/无浏览器环境：
+         weoa-cli auth login --qr
+
+   - 或开启 allowMutations 后调用：
+
+         weoa_admin({ op: "login", confirm: true })
 
    会话在 ~/.config/weoa-cli/session.json，本地文章索引在 ~/.config/weoa-cli/cache.db。
 
-## 只读边界
+## 边界
 
-工具只会构造这些参数：
+**weoa** 工具只会构造这些参数：
 
 - auth status
 - whoami
@@ -80,7 +111,14 @@
 
 它不会执行 auth login、auth logout、publish sync，也没有发布入口。
 
-注意：publish list（本地模式）和 publish export 会打开本地 SQLite，CLI 首次使用时可能创建/迁移 cache.db。这是本地缓存行为，不会修改公众号内容；需要完全避免本地写入时，用 list + remote: true。
+**weoa_admin** 只会构造：
+
+- auth login [--qr]
+- publish sync
+
+它不能发布文章，也不会读取 session.json。登录和同步必须由用户明确要求；默认关闭。
+
+注意：publish list（本地模式）、publish export 和 publish sync 会打开本地 SQLite，CLI 首次使用时可能创建/迁移 cache.db。这是本地缓存行为，不会修改公众号内容；需要完全避免本地写入时，用 list + remote: true。
 
 ## 配置
 
@@ -89,28 +127,33 @@ Loader 行（weoa-cli）的 config：
 | 字段 | 默认值 | 说明 |
 |---|---|---|
 | command | weoa-cli | CLI 名称或绝对路径 |
-| timeoutMs | 120000 | 单次命令超时，上限 300000 |
+| timeoutMs | 120000 | 只读命令超时，上限 300000 |
 | maxOutputBytes | 262144 | 单次输出上限，超出截断 |
 | maxRenderChars | 24000 | 工具文本渲染上限 |
 | extraPath | [] | 追加到 PATH 的目录，用于找 weoa-cli |
+| allowMutations | false | 是否注册 weoa_admin（登录/同步） |
+| syncTimeoutMs | 600000 | publish sync 超时，上限 1800000 |
+| loginTimeoutMs | 240000 | auth login 超时，上限 600000 |
 
 ## 本地缓存为空
 
 list 默认读本地 SQLite。输出 Total: 0 articles 时：
 
 - 让用户在终端执行 weoa-cli publish sync，然后重试；或
+- 如果 weoa_admin 已启用且用户明确要求，调用 weoa_admin({ op: "sync", confirm: true })；或
 - 用 list + remote: true 直接读后台。
 
 export 只读本地缓存，必须先同步。
 
 ## 隐私
 
-whoami 和文章列表可能包含账号、粉丝数、未公开文章标题/链接等非公开信息。只读取用户要求的内容，不要把整段输出转发到外部服务。
+whoami 和文章列表可能包含账号、粉丝数、未公开文章标题/链接等非公开信息。只读取用户要求的内容，不要把整段输出转发到外部服务。登录会话（Cookie + Token）始终留在 CLI 管理的 session.json 中，插件不读取、不回显。
 
 ## 开发
 
-    index.js                 注册 weoa 工具和 weoa-cli 技能
-    lib/args.js              参数校验、只读命令构造
+    index.js                 注册 weoa、可选的 weoa_admin 和 weoa-cli 技能
+    lib/args.js              只读参数校验与命令构造
+    lib/admin.js             登录/同步参数校验与命令构造
     lib/run.js               spawn + 超时 + 输出截断
     lib/render.js            工具输出渲染与排障提示
     assets/weoa-cli/SKILL.md 技能正文

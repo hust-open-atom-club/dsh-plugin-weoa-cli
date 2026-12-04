@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "WeChat Official Account (read-only)",
-    "description": "Ships the `weoa` tool and `weoa-cli` skill for read-only access: login status, account profile, published article list, and JSON/CSV/Markdown export from the local cache. Never logs in, syncs, or publishes.",
+    "title": "WeChat Official Account (read-only by default)",
+    "description": "Ships the `weoa` read-only tool and `weoa-cli` skill for login status, account profile, article list/export; when `allowMutations` is enabled, a separate `weoa_admin` tool can log in and run publish sync.",
     "detail": "docs/DETAIL.md"
   }
 }

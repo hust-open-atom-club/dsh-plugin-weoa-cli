@@ -1,7 +1,7 @@
 {
   "name": "@hust-open-atom-club/dsh-plugin-weoa-cli",
   "version": "0.1.0",
-  "description": "DeepSeek Harness plugin for read-only WeChat Official Account access through weoa-cli: login status, account profile, and published article list/export. Never logs in, syncs, or publishes.",
+  "description": "DeepSeek Harness plugin for WeChat Official Account access through weoa-cli: read-only status/profile/list/export by default, plus an opt-in weoa_admin tool for login and publish sync when allowMutations is enabled.",
   "license": "MIT",
   "author": "HUST OpenAtom Club",
   "homepage": "https://github.com/hust-open-atom-club/dsh-plugin-weoa-cli#readme",

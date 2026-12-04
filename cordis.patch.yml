@@ -1,4 +1,4 @@
-# Bundle layer for the read-only weoa-cli plugin. A profile patch can target
+# Bundle layer for the weoa-cli plugin (read-only by default). A profile patch can target
 # the `weoa-cli` row id to override the entry or its config later.
 - insert:
     - id: weoa-cli
@@ -7,3 +7,6 @@
         command: weoa-cli
         timeoutMs: 120000
         maxOutputBytes: 262144
+        allowMutations: false
+        syncTimeoutMs: 600000
+        loginTimeoutMs: 240000

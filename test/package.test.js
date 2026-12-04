@@ -32,6 +32,8 @@ test('skill frontmatter matches the plugin', () => {
   assert.ok(skill.includes('auth login'))
   assert.ok(skill.includes('publish sync'))
   assert.ok(skill.includes('remote: true'))
+  assert.ok(skill.includes('weoa_admin'))
+  assert.ok(skill.includes('allowMutations'))
 })
 
 test('bundle registers the package and row id', () => {
@@ -39,6 +41,7 @@ test('bundle registers the package and row id', () => {
   assert.ok(patch.includes('id: weoa-cli'))
   assert.ok(patch.includes(pkg.name))
   assert.ok(patch.includes('command: weoa-cli'))
+  assert.ok(patch.includes('allowMutations: false'))
 })
 
 test('published files exist', () => {

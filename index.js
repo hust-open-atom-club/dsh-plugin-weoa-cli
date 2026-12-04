@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { buildAdminInvocation, parseAdminInput } from './lib/admin.js'
 import { buildInvocation, commandLine, parseInput } from './lib/args.js'
 import { renderResult } from './lib/render.js'
 import { buildChildEnv, runCli } from './lib/run.js'
@@ -21,9 +22,14 @@ const DEFAULTS = Object.freeze({
   maxOutputBytes: 262_144,
   maxRenderChars: 24_000,
   extraPath: Object.freeze([]),
+  allowMutations: false,
+  syncTimeoutMs: 600_000,
+  loginTimeoutMs: 240_000,
 })
 
 const MAX_TIMEOUT_MS = 300_000
+const MAX_SYNC_TIMEOUT_MS = 1_800_000
+const MAX_LOGIN_TIMEOUT_MS = 600_000
 const MAX_OUTPUT_BYTES = 4 * 1024 * 1024
 const MAX_RENDER_CHARS = 100_000
 
@@ -68,6 +74,34 @@ const PARAMETERS = {
     },
   },
   required: ['op'],
+  additionalProperties: false,
+}
+
+const ADMIN_TOOL_DESCRIPTION = [
+  'Write-enabled companion to weoa; only registered when the plugin config sets allowMutations: true.',
+  'op=login runs weoa-cli auth login. By default it opens a browser window for QR scanning; qr: true runs headless and prints the QR in the terminal. It writes ~/.config/weoa-cli/session.json and blocks until the scan succeeds or the login timeout expires.',
+  'op=sync runs weoa-cli publish sync and writes the local cache.db; the first full sync can take several minutes.',
+  'Both ops require confirm: true and must only be used when the user explicitly asks to log in or sync. Never read or expose session.json.',
+].join(' ')
+
+const ADMIN_PARAMETERS = {
+  type: 'object',
+  properties: {
+    op: {
+      type: 'string',
+      enum: ['login', 'sync'],
+      description: 'login 扫码登录并保存会话；sync 同步已发表文章到本地缓存。',
+    },
+    confirm: {
+      type: 'boolean',
+      description: '必须显式设为 true；表示用户明确要求登录或同步。',
+    },
+    qr: {
+      type: 'boolean',
+      description: 'login 专用：true 时在终端打印二维码（headless），默认打开浏览器扫码。',
+    },
+  },
+  required: ['op', 'confirm'],
   additionalProperties: false,
 }
 
@@ -148,6 +182,21 @@ function configWithDefaults(raw, warn) {
         throw new TypeError('weoa-cli config "extraPath" must be an array of non-empty strings')
       }
       config.extraPath = [...value]
+    } else if (key === 'allowMutations') {
+      if (typeof value !== 'boolean') {
+        throw new TypeError('weoa-cli config "allowMutations" must be a boolean')
+      }
+      config.allowMutations = value
+    } else if (key === 'syncTimeoutMs') {
+      if (!Number.isInteger(value) || value < 1000 || value > MAX_SYNC_TIMEOUT_MS) {
+        throw new TypeError('weoa-cli config "syncTimeoutMs" must be an integer between 1000 and ' + MAX_SYNC_TIMEOUT_MS)
+      }
+      config.syncTimeoutMs = value
+    } else if (key === 'loginTimeoutMs') {
+      if (!Number.isInteger(value) || value < 1000 || value > MAX_LOGIN_TIMEOUT_MS) {
+        throw new TypeError('weoa-cli config "loginTimeoutMs" must be an integer between 1000 and ' + MAX_LOGIN_TIMEOUT_MS)
+      }
+      config.loginTimeoutMs = value
     }
   }
   return Object.freeze(config)
@@ -192,6 +241,35 @@ export function apply(ctx, rawConfig) {
         }
       },
     })
+
+    if (config.allowMutations === true) {
+      ctx.tools.register({
+        name: 'weoa_admin',
+        description: ADMIN_TOOL_DESCRIPTION,
+        parameters: ADMIN_PARAMETERS,
+        output: {
+          schema: OUTPUT_SCHEMA,
+          render: (_args, value) => renderResult(config, value),
+        },
+        async execute(rawArgs, exec) {
+          const input = parseAdminInput(rawArgs)
+          const args = buildAdminInvocation(input)
+          const timeoutMs = input.op === 'login' ? config.loginTimeoutMs : config.syncTimeoutMs
+          const result = await runCli({
+            executable: config.command,
+            args,
+            timeoutMs,
+            maxOutputBytes: config.maxOutputBytes,
+            env: buildChildEnv(config.extraPath),
+            ...(exec.signal === undefined ? {} : { signal: exec.signal }),
+          })
+          return {
+            command: commandLine(config.command, args),
+            ...result,
+          }
+        },
+      })
+    }
 
     try {
       const { description, content } = readSkill()

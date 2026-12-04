@@ -34,6 +34,16 @@ test('hints at sync when the local cache is empty', () => {
   assert.match(text, /remote: true/)
 })
 
+test('mentions the admin tool when write mode is enabled', () => {
+  const writeConfig = { maxRenderChars: 2000, allowMutations: true }
+  const login = renderResult(writeConfig, result({ stdout: 'Not logged in.' }))[0].text
+  assert.match(login, /weoa_admin/)
+  assert.match(login, /confirm: true/)
+
+  const empty = renderResult(writeConfig, result({ stdout: 'Total: 0 articles' }))[0].text
+  assert.match(empty, /weoa_admin/)
+})
+
 test('reports timeouts, exit codes, and truncation', () => {
   const text = renderResult(config, result({
     exitCode: 1,

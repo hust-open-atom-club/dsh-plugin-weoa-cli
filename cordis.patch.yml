@@ -1,0 +1,9 @@
+# Bundle layer for the read-only weoa-cli plugin. A profile patch can target
+# the `weoa-cli` row id to override the entry or its config later.
+- insert:
+    - id: weoa-cli
+      name: '@hust-open-atom-club/dsh-plugin-weoa-cli'
+      config:
+        command: weoa-cli
+        timeoutMs: 120000
+        maxOutputBytes: 262144

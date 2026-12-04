@@ -1,0 +1,58 @@
+{
+  "name": "@hust-open-atom-club/dsh-plugin-weoa-cli",
+  "version": "0.1.0",
+  "description": "DeepSeek Harness plugin for read-only WeChat Official Account access through weoa-cli: login status, account profile, and published article list/export. Never logs in, syncs, or publishes.",
+  "license": "MIT",
+  "author": "HUST OpenAtom Club",
+  "homepage": "https://github.com/hust-open-atom-club/dsh-plugin-weoa-cli#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hust-open-atom-club/dsh-plugin-weoa-cli.git"
+  },
+  "bugs": {
+    "url": "https://github.com/hust-open-atom-club/dsh-plugin-weoa-cli/issues"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "agent-plugin",
+    "wechat",
+    "wechat-official-account",
+    "公众号",
+    "weoa-cli",
+    "read-only"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=20",
+    "dsh": ">=0.2.0-0"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "lib",
+    "assets",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "docs",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

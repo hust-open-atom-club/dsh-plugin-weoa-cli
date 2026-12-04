@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "公众号只读助手",
+    "description": "内置 `weoa` 工具和 `weoa-cli` 技能：只读查看登录状态、账号信息、已发表文章列表，并从本地缓存导出 JSON/CSV/Markdown；不登录、不同步、不发布。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

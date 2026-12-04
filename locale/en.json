@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "WeChat Official Account (read-only)",
+    "description": "Ships the `weoa` tool and `weoa-cli` skill for read-only access: login status, account profile, published article list, and JSON/CSV/Markdown export from the local cache. Never logs in, syncs, or publishes.",
+    "detail": "docs/DETAIL.md"
+  }
+}

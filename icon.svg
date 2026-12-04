@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title">
+  <title id="title">weoa-cli read-only plugin icon</title>
+  <defs>
+    <linearGradient id="bg" x1="56" y1="56" x2="456" y2="456" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#07C160"/>
+      <stop offset="1" stop-color="#047857"/>
+    </linearGradient>
+  </defs>
+  <rect x="56" y="56" width="400" height="400" rx="96" fill="url(#bg)"/>
+  <path d="M152 120h208a40 40 0 0 1 40 40v184a40 40 0 0 1-40 40H232l-56 48v-48h-24a40 40 0 0 1-40-40V160a40 40 0 0 1 40-40z" fill="#F0FFF4"/>
+  <g stroke="#0B7A4B" stroke-width="16" stroke-linecap="round">
+    <path d="M184 208h144"/>
+    <path d="M184 256h112"/>
+    <path d="M184 304h80"/>
+  </g>
+  <circle cx="392" cy="392" r="56" fill="#ECFDF5"/>
+  <text x="392" y="405" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="32" font-weight="700" fill="#047857">RO</text>
+</svg>

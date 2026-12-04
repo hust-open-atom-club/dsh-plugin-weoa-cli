@@ -40,6 +40,7 @@ test('rejects unsafe or contradictory combinations', () => {
   assert.throws(() => parseInput({ op: 'list', limit: 1001 }), /limit 必须是/)
   assert.throws(() => parseInput({ op: 'list', search: 'x'.repeat(201) }), /最多 200/)
   assert.throws(() => parseInput({ op: 'list', search: 'a\nb' }), /控制字符/)
+  assert.throws(() => parseInput({ op: 'list', search: '--remote' }), /不能以 "-" 开头/)
   assert.throws(() => parseInput({ op: 'list', remote: 'yes' }), /布尔值/)
 })
 
